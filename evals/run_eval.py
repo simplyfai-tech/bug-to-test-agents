@@ -84,7 +84,7 @@ if __name__ == "__main__":
             rows = []
             for c in cases:
                 with agents.trace_context(session_id=session, trace_id=f"{session}-{c['id']}",
-                                          trace_name=f"regression-crew {name} {c['id']}", case=c["id"], runner=name):
+                                          trace_name=f"bug-to-test-agents {name} {c['id']}", case=c["id"], runner=name):
                     rows.append(fn(bench, c) if name == "oracle" else fn(bench, c, llm))
             report(name, rows, time.time() - t0)
             if a.gate and name == "oracle" and not all(r["valid"] for r in rows):

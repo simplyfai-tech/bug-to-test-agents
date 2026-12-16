@@ -115,7 +115,7 @@ class GraphTests(unittest.TestCase):
             sent.append(agents.trace_fields(schema.__name__))   # what openrouter_llm would add to the request
             return base(schema, system, user)
         self.assertEqual(agents.trace_fields("Triage"), {})       # no session outside an eval run: nothing sent
-        with agents.trace_context(session_id="s1", trace_id="s1-RG10", trace_name="regression-crew crew RG10"):
+        with agents.trace_context(session_id="s1", trace_id="s1-RG10", trace_name="bug-to-test-agents crew RG10"):
             run_case(RG10, llm, self.bench)
         self.assertTrue(all(t["session_id"] == "s1" and t["trace"]["trace_id"] == "s1-RG10" for t in sent))
         self.assertEqual([t["trace"]["generation_name"] for t in sent],

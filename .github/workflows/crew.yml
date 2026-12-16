@@ -1,4 +1,4 @@
-name: regression-crew
+name: bug-to-test-agents
 
 # Runs the crew and opens a DRAFT pull request with the generated test and its bench evidence.
 # The human gate is the PR review: merging approves the test, closing rejects it.
@@ -77,8 +77,8 @@ jobs:
           ID: ${{ steps.crew.outputs.id }}
         run: |
           BRANCH="crew/${ID,,}-$GITHUB_RUN_ID"
-          git config user.name "regression-crew"
-          git config user.email "regression-crew@users.noreply.github.com"
+          git config user.name "bug-to-test-agents"
+          git config user.email "bug-to-test-agents@users.noreply.github.com"
           git checkout -b "$BRANCH"
           mkdir -p "generated/$ID" && cp -r "out/$ID/." "generated/$ID/"
           git add "generated/$ID" && git commit -m "Regression test proposal for $ID"

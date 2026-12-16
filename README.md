@@ -1,10 +1,10 @@
-# Regression Crew
+# Bug-to-Test Agents
 
 **A multi-agent LangGraph crew that turns a fixed bug into a regression test, and a deterministic bench that proves the test is real: it must fail on the code before the fix and pass on the code after. Scored on 12 real bugs from [cantools](https://github.com/cantools/cantools), the open-source Python library for CAN bus databases.**
 
 LangGraph · Claude via OpenRouter · Pydantic structured output · Langfuse · pytest · GitHub Actions
 
-![tests](https://github.com/simplyfai-tech/regression-crew/actions/workflows/test.yml/badge.svg)
+![tests](https://github.com/simplyfai-tech/bug-to-test-agents/actions/workflows/test.yml/badge.svg)
 
 ---
 
@@ -50,7 +50,7 @@ This is the compiled LangGraph (`crew.graph.build(...).get_graph()`), annotated.
 | RG02 | DBC | Quoted STRING attribute value lost on dump → reload |
 | RG03 | SYM | Quote in unit or enum choice garbled on round trip |
 | RG04 | SYM | Multiplexed message with a longer later `Len` fails to load |
-| RG05 | SYM | Multiplexer id 10–15 written so the file can't be reloaded |
+| RG05 | SYM | Multiplexer id 10 to 15 written so the file can't be reloaded |
 | RG06 | Decoding | `decode()` fails for a scaled multiplexer, works with `scaling=False` |
 | RG07 | Decoding | Little-endian container headers decode wrong contained ids |
 | RG08 | C codegen | Negative factor → impossible `is_in_range()` check in generated C |
@@ -85,7 +85,7 @@ Every model call goes through OpenRouter. With [OpenRouter Broadcast](https://op
 | Langfuse | Here |
 |---|---|
 | Session | one eval run, e.g. `regression-crew-crew-<timestamp>` |
-| Trace | one bug, e.g. `regression-crew crew RG03` (metadata: case, runner) |
+| Trace | one bug, e.g. `bug-to-test-agents crew RG03` (metadata: case, runner) |
 | Generation | each agent call, named by role and attempt: `Triage`, `RootCause`, `TestFile (attempt 2)`, `Review (attempt 2)` |
 
 This is where the results above become inspectable: open a case that needed three attempts and read what the bench told the author, and how the next draft changed. The tags travel through LangGraph in a `contextvars` context ([`crew/agents.py`](crew/agents.py)); a unit test runs a full retry loop and checks every call is tagged. Unit tests and the scripted model send nothing.
@@ -140,3 +140,7 @@ evals/run_eval.py    oracle / single-agent / crew runners on the bench
 **Sasidhar Hari:** test and validation engineering leader moving agentic AI from proof of concept to production. At Scout Motors I built the pipeline that turned resolved defects into golden regression sets for system HIL, with an engineer review step; this is that idea rebuilt in the open with agents. US patent for ML-based CAN decoding. [LinkedIn](https://www.linkedin.com/in/sasidharhari)
 
 MIT licensed. cantools is MIT licensed and is cloned at run time, not vendored.
+
+## Legal
+
+Independent personal project, not affiliated with or endorsed by the cantools project, LangChain, OpenRouter or Anthropic. cantools (MIT) is cloned at run time and not redistributed here; the golden set references its public commits by SHA, and the bug reports are rewritten in my own words.
