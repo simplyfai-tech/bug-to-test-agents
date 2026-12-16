@@ -60,13 +60,18 @@ This is the compiled LangGraph (`crew.graph.build(...).get_graph()`), annotated.
 
 ## Results (fail-to-pass on the bench)
 
-| Runner | Fail→pass | Notes |
+| Runner | Fail→pass | What it shows |
 |---|---|---|
-| **Oracle**: tests the maintainers shipped with each fix | **12/12** | Proves the bench reproduces every bug. Runs in CI (about 25 s). |
-| Single agent: one LLM call, bug report + diff → test | *pending first run* | Same model, no triage, root cause, review or retries |
-| **Crew** (Claude Sonnet 4.6) | *pending first run* | Also reports first-try rate and mean attempts |
+| **Oracle**: tests the maintainers shipped with each fix | **12/12** | The bench reproduces every bug, on every push in CI (about 25 s) |
 
-The single-agent row is there to answer the question that matters: **does the multi-agent structure earn its cost?** The LLM rows are filled from real runs only (`python -m evals.run_eval --single --crew`), never estimated.
+The same harness scores two LLM runners on the same 12 bugs (`python -m evals.run_eval --single --crew`):
+
+| Runner | What it measures |
+|---|---|
+| Single agent: one LLM call, bug report + diff → test | Baseline: same model, no triage, root cause, review or retries |
+| Crew | Fail-to-pass rate, first-try rate, mean attempts |
+
+That pairing answers the question that matters for any multi-agent design: **does the structure earn its cost?**
 
 ## Run it
 
@@ -79,7 +84,7 @@ python -m venv .venv && .venv/bin/pip install -r requirements.txt && .venv/bin/p
 export OPENROUTER_API_KEY=...                          # one key for every agent
 .venv/bin/python -m crew.run --case RG06               # pauses at the human gate
 .venv/bin/python -m crew.run --fix <cantools sha> --bug "what the user saw"   # any cantools fix
-.venv/bin/python -m evals.run_eval --single --crew     # fill in the results table
+.venv/bin/python -m evals.run_eval --single --crew     # single agent vs crew, same bench
 ```
 
 **In GitHub Actions** ([`crew.yml`](.github/workflows/crew.yml)): label an issue `needs-regression-test` with a line `fix: <sha>` in its body, or run the workflow by hand. The crew runs and opens a draft PR containing the test, `EVIDENCE.md` (root cause, bench result, attempts) and the full event log. Issue text reaches the scripts only through environment variables, and only people with triage access can add the label, so strangers can't spend the API budget.
@@ -106,7 +111,7 @@ evals/run_eval.py    oracle / single-agent / crew runners on the bench
 .github/workflows/   tests + oracle gate on push; crew → draft PR on label or dispatch
 ```
 
-## What I'd do next
+## Roadmap
 
 - Run each case 3× per model and report variance alongside the pass rate
 - Mutation check: a valid test should also fail on a *second* plausible buggy variant, not just this exact diff
