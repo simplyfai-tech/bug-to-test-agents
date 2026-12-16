@@ -72,6 +72,14 @@ class BenchTests(unittest.TestCase):
         r = self._f2p(IMPORT_ERROR)
         self.assertEqual((r.before.outcome, r.valid), ("error", False))
 
+    def test_conventions_fall_back_when_the_fix_adds_the_test_module(self):
+        # RG case whose fix commit creates tests/test_dbc_display_text.py: it does not exist before the fix
+        sha, new_module = "3fcf1d1f013faffad13ff9b2425388df96dd734a", "tests/test_dbc_display_text.py"
+        self.assertFalse(self.bench.exists(sha, new_module))
+        conv = self.bench.conventions_file(sha, new_module)
+        self.assertTrue(conv.startswith("tests/test_") and self.bench.exists(sha, conv))
+        self.assertEqual(self.bench.conventions_file(sha, conv), conv)
+
 
 class GraphTests(unittest.TestCase):
     bench = Bench()
@@ -98,6 +106,21 @@ class GraphTests(unittest.TestCase):
         retry_prompt = [u for name, u in llm.calls if name == "TestFile"][1]
         self.assertIn("Bench result", retry_prompt)        # author sees the bench verdict
         self.assertIn("Overridden", retry_prompt)          # and why its test was rejected
+
+    def test_every_agent_call_carries_langfuse_session_trace_and_attempt(self):
+        base = scripted([PASSES_BEFORE_FIX, GOOD], review_verdict="approve")
+        sent = []
+
+        def llm(schema, system, user):
+            sent.append(agents.trace_fields(schema.__name__))   # what openrouter_llm would add to the request
+            return base(schema, system, user)
+        self.assertEqual(agents.trace_fields("Triage"), {})       # no session outside an eval run: nothing sent
+        with agents.trace_context(session_id="s1", trace_id="s1-RG10", trace_name="regression-crew crew RG10"):
+            run_case(RG10, llm, self.bench)
+        self.assertTrue(all(t["session_id"] == "s1" and t["trace"]["trace_id"] == "s1-RG10" for t in sent))
+        self.assertEqual([t["trace"]["generation_name"] for t in sent],
+                         ["Triage", "RootCause", "TestFile (attempt 1)", "Review (attempt 1)",
+                          "TestFile (attempt 2)", "Review (attempt 2)"])
 
     def test_gives_up_after_max_attempts(self):
         out = run_case(RG10, scripted([PASSES_BEFORE_FIX] * MAX_ATTEMPTS), self.bench)

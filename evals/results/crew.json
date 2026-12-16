@@ -1,0 +1,109 @@
+{
+  "summary": {
+    "runner": "crew",
+    "cases": 12,
+    "fail_to_pass": 7,
+    "fail_to_pass_rate": 0.583,
+    "mean_attempts": 2.33,
+    "seconds": 559,
+    "first_try_valid": 3
+  },
+  "rows": [
+    {
+      "id": "RG01",
+      "valid": true,
+      "first_try_valid": false,
+      "attempts": 3,
+      "status": "approved",
+      "bench": "before fix: failed (2 failed, 0 passed); after fix: passed (0 failed, 2 passed)"
+    },
+    {
+      "id": "RG02",
+      "valid": true,
+      "first_try_valid": true,
+      "attempts": 2,
+      "status": "approved",
+      "bench": "before fix: failed (1 failed, 0 passed); after fix: passed (0 failed, 1 passed)"
+    },
+    {
+      "id": "RG03",
+      "valid": true,
+      "first_try_valid": false,
+      "attempts": 2,
+      "status": "approved",
+      "bench": "before fix: failed (2 failed, 0 passed); after fix: passed (0 failed, 2 passed)"
+    },
+    {
+      "id": "RG04",
+      "valid": false,
+      "first_try_valid": false,
+      "attempts": 3,
+      "status": "gave_up",
+      "bench": "before fix: failed (1 failed, 0 passed); after fix: failed (1 failed, 0 passed)"
+    },
+    {
+      "id": "RG05",
+      "valid": true,
+      "first_try_valid": false,
+      "attempts": 2,
+      "status": "approved",
+      "bench": "before fix: failed (1 failed, 0 passed); after fix: passed (0 failed, 1 passed)"
+    },
+    {
+      "id": "RG06",
+      "valid": true,
+      "first_try_valid": false,
+      "attempts": 2,
+      "status": "approved",
+      "bench": "before fix: failed (1 failed, 1 passed); after fix: passed (0 failed, 2 passed)"
+    },
+    {
+      "id": "RG07",
+      "valid": false,
+      "first_try_valid": false,
+      "attempts": 3,
+      "status": "gave_up",
+      "bench": "before fix: failed (2 failed, 0 passed); after fix: failed (2 failed, 0 passed)"
+    },
+    {
+      "id": "RG08",
+      "valid": false,
+      "first_try_valid": false,
+      "attempts": 3,
+      "status": "gave_up",
+      "bench": "before fix: failed (2 failed, 0 passed); after fix: failed (2 failed, 0 passed)"
+    },
+    {
+      "id": "RG09",
+      "valid": true,
+      "first_try_valid": true,
+      "attempts": 1,
+      "status": "approved",
+      "bench": "before fix: failed (2 failed, 0 passed); after fix: passed (0 failed, 2 passed)"
+    },
+    {
+      "id": "RG10",
+      "valid": true,
+      "first_try_valid": true,
+      "attempts": 1,
+      "status": "approved",
+      "bench": "before fix: failed (3 failed, 0 passed); after fix: passed (0 failed, 3 passed)"
+    },
+    {
+      "id": "RG11",
+      "valid": false,
+      "first_try_valid": false,
+      "attempts": 3,
+      "status": "gave_up",
+      "bench": "before fix: failed (2 failed, 0 passed); after fix: failed (2 failed, 0 passed)"
+    },
+    {
+      "id": "RG12",
+      "valid": false,
+      "first_try_valid": false,
+      "attempts": 3,
+      "status": "gave_up",
+      "bench": "before fix: failed (1 failed, 0 passed); after fix: failed (1 failed, 0 passed)"
+    }
+  ]
+}

@@ -37,6 +37,7 @@ This is the compiled LangGraph (`crew.graph.build(...).get_graph()`), annotated.
 - **Least context.** The root-cause agent sees the fix diff. The test author sees the root cause, the test file's conventions as they were *before* the fix, and attached data files. It never sees the maintainers' test (a unit test checks this).
 - **The bench outranks the reviewer.** If the reviewer approves a test the bench rejected, the graph overrides it to `revise` and tells the author why, with the pytest output. An LLM cannot approve its way past a failing check.
 - **Bounded.** At most 3 author attempts, then `give_up` with the evidence. No silent loops.
+- **Observable.** Every agent call carries an OpenRouter `session_id` and `trace`: one session per eval run, one trace per bug, generations named by role and attempt (`TestFile (attempt 2)`). With OpenRouter Broadcast connected to Langfuse, a whole crew run can be replayed agent by agent.
 - **Human in the loop.** `interrupt()` pauses the graph at a checkpoint with a PR-ready bundle. In GitHub Actions, the bundle becomes a **draft pull request**: merging approves the test, closing rejects it.
 
 ## Golden set: 12 real cantools bugs
@@ -60,18 +61,22 @@ This is the compiled LangGraph (`crew.graph.build(...).get_graph()`), annotated.
 
 ## Results (fail-to-pass on the bench)
 
-| Runner | Fail→pass | What it shows |
-|---|---|---|
-| **Oracle**: tests the maintainers shipped with each fix | **12/12** | The bench reproduces every bug, on every push in CI (about 25 s) |
+A generated test counts only if the bench proves it **fails on the code before the fix and passes after**. Same 12 bugs, same model (Claude Haiku 5.5 via OpenRouter), same bench.
 
-The same harness scores two LLM runners on the same 12 bugs (`python -m evals.run_eval --single --crew`):
+| Runner | Fail→pass | First try | Mean attempts | Cost | Wall time |
+|---|---|---|---|---|---|
+| **Oracle**: the tests the maintainers shipped with each fix | **12/12** | | | $0 | 25 s (runs in CI) |
+| Single agent: one call, bug report + fix diff → test | 3/12 | 3/12 | 1 | ≈ $0.02 | 3 min |
+| **Crew**: triage → root cause → author → bench → review, up to 3 attempts | **7/12** | 3/12 | 2.3 | ≈ $0.08 | 9 min |
 
-| Runner | What it measures |
-|---|---|
-| Single agent: one LLM call, bug report + diff → test | Baseline: same model, no triage, root cause, review or retries |
-| Crew | Fail-to-pass rate, first-try rate, mean attempts |
+Per-case results: [`evals/results/`](evals/results/).
 
-That pairing answers the question that matters for any multi-agent design: **does the structure earn its cost?**
+### What the eval taught me
+
+1. **The structure earned its cost, but not where I expected.** The crew more than doubled the fail-to-pass rate (3 → 7) for about 4× the spend. Every case the single agent solved, the crew solved too; it added RG01, RG03, RG05 and RG10.
+2. **The gain came from the feedback loop, not the extra agents.** On the first attempt the crew was exactly as good as the single agent: 3/12. The four extra wins all came on attempts 2 and 3, after the author saw the bench's pytest output and the reviewer's note. Triage and root-cause analysis alone did not make the first draft better; a verifier in the loop did.
+3. **The bench has to outrank the reviewer.** The policy that a bench rejection overrides a reviewer approval is what forces those retries; without it the crew would have shipped tests that pass on the buggy code.
+4. **One failure mode explains all five misses.** In RG04, RG07, RG08, RG11 and RG12 the final test still fails *after* the fix: the agents reproduced the bug but asserted a "correct" behaviour that even the fixed code doesn't have. The next lever is letting the author see what the fixed code actually returns, not adding more agents.
 
 ## Run it
 
@@ -113,9 +118,9 @@ evals/run_eval.py    oracle / single-agent / crew runners on the bench
 
 ## Roadmap
 
+- Let the author run its draft against the fixed code and see real outputs before asserting them (targets the 5 misses)
 - Run each case 3× per model and report variance alongside the pass rate
 - Mutation check: a valid test should also fail on a *second* plausible buggy variant, not just this exact diff
-- A cost/latency column per runner, so the single-agent vs crew trade-off is in dollars too
 - Point it at a second repository to check nothing is tuned to cantools
 
 ## Author

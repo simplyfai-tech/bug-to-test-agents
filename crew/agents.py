@@ -5,6 +5,8 @@ graph can run on OpenRouter (production) or on a scripted model (tests).
 """
 from __future__ import annotations
 
+import contextlib
+import contextvars
 import os
 from typing import Callable, Literal, TypeVar
 
@@ -13,6 +15,29 @@ from pydantic import BaseModel, Field
 T = TypeVar("T", bound=BaseModel)
 LLM = Callable[[type[T], str, str], T]
 MODEL = os.environ.get("CREW_MODEL", "anthropic/claude-haiku-5.5")
+
+# Observability: OpenRouter Broadcast forwards `session_id`, `user` and `trace` to Langfuse (or any connected
+# tool). One eval run = one session, one case = one trace, one agent call = one generation.
+TRACE: contextvars.ContextVar[dict] = contextvars.ContextVar("trace", default={})
+
+
+@contextlib.contextmanager
+def trace_context(**fields):
+    token = TRACE.set({**TRACE.get(), **fields})
+    try:
+        yield
+    finally:
+        TRACE.reset(token)
+
+
+def trace_fields(schema_name: str) -> dict:
+    t = dict(TRACE.get())
+    session = t.pop("session_id", None)
+    if not session:
+        return {}
+    name = schema_name + (f" (attempt {t['attempt']})" if t.get("attempt") else "")
+    return {"session_id": session, "user": "portfolio-evals",
+            "trace": {"environment": "eval", "model": MODEL, **t, "generation_name": name}}
 
 
 class Triage(BaseModel):
@@ -46,10 +71,9 @@ class Review(BaseModel):
 def openrouter_llm() -> LLM:
     from langchain_openai import ChatOpenAI
 
-    chat = ChatOpenAI(model=MODEL, base_url="https://openrouter.ai/api/v1", api_key=os.environ["OPENROUTER_API_KEY"],
-                      temperature=0, max_retries=2, timeout=120)
-
     def call(schema, system, user):
+        chat = ChatOpenAI(model=MODEL, base_url="https://openrouter.ai/api/v1", api_key=os.environ["OPENROUTER_API_KEY"],
+                          temperature=0, max_retries=2, timeout=120, extra_body=trace_fields(schema.__name__) or None)
         return chat.with_structured_output(schema).invoke([("system", system), ("user", user)])
 
     return call

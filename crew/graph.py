@@ -45,7 +45,8 @@ def build(llm: agents.LLM, bench: Bench, checkpointer=None):
     def gather_context(s: CrewState):
         c = s["case"]
         fix_diff = bench.git("show", "--format=", c["fix_sha"], "--", "src")
-        test_head = bench.show(c["before_sha"], c["test_module"]).decode()[:3000] if c.get("test_module") else ""
+        conv = bench.conventions_file(c["before_sha"], c["test_module"]) if c.get("test_module") else None
+        test_head = bench.show(c["before_sha"], conv).decode()[:3000] if conv else ""
         attachments = {p: _clip(bench.show(c["fix_sha"], p).decode("utf-8", "replace"), 1500) for p in c.get("attachments", [])}
         return {"context": {"fix_diff": _clip(fix_diff, 12000), "test_conventions": test_head, "attachments": attachments},
                 "attempts": 0, "events": [{"node": "gather_context", "diff_chars": len(fix_diff)}]}
@@ -63,13 +64,14 @@ def build(llm: agents.LLM, bench: Bench, checkpointer=None):
         c, ctx = s["case"], s["context"]
         prompt = [f"Case {c['id']}. Bug report:\n{c['bug_report']}",
                   f"Triage:\n{json.dumps(s['triage'])}", f"Root cause:\n{json.dumps(s['root_cause'])}",
-                  f"Conventions from {c.get('test_module')} (before the fix):\n{ctx['test_conventions']}"]
+                  f"Test conventions (existing test file before the fix; write your test as {c.get('test_module')}):\n{ctx['test_conventions']}"]
         if ctx["attachments"]:
             prompt.append("Attached data files:\n" + "\n".join(f"--- {p}\n{v}" for p, v in ctx["attachments"].items()))
         if s.get("review") and s["review"].get("verdict") == "revise":
             prompt.append(f"Your previous test:\n{s['test']['code']}\n\nBench result: {s['bench']['summary']}\n"
                           f"Pytest output (before fix):\n{s['bench']['before_tail']}\n\nReviewer feedback:\n{s['review']['feedback']}")
-        t = llm(agents.TestFile, agents.AUTHOR_SYS, "\n\n".join(prompt))
+        with agents.trace_context(attempt=s.get("attempts", 0) + 1):
+            t = llm(agents.TestFile, agents.AUTHOR_SYS, "\n\n".join(prompt))
         name = t.filename if t.filename.startswith("tests/test_") and t.filename.endswith(".py") \
             else f"tests/test_regression_{c['id'].lower()}.py"
         return {"test": {"filename": name, "code": t.code, "rationale": t.rationale},
@@ -88,7 +90,8 @@ def build(llm: agents.LLM, bench: Bench, checkpointer=None):
 
     def review(s: CrewState):
         b = s["bench"]
-        r = llm(agents.Review, agents.REVIEW_SYS,
+        with agents.trace_context(attempt=s.get("attempts")):
+            r = llm(agents.Review, agents.REVIEW_SYS,
                 f"Bug report:\n{s['case']['bug_report']}\n\nTest ({s['test']['filename']}):\n{s['test']['code']}\n\n"
                 f"Bench: {b['summary']}\nBefore-fix output:\n{b['before_tail']}\nAfter-fix output:\n{b['after_tail']}")
         verdict = r.model_dump()

@@ -91,3 +91,20 @@ class Bench:
 
     def show(self, sha: str, path: str) -> bytes:
         return subprocess.run(["git", "-C", str(self.repo), "show", f"{sha}:{path}"], capture_output=True, check=True).stdout
+
+    def exists(self, sha: str, path: str) -> bool:
+        return subprocess.run(["git", "-C", str(self.repo), "cat-file", "-e", f"{sha}:{path}"],
+                              capture_output=True).returncode == 0
+
+    def conventions_file(self, sha: str, test_module: str) -> str | None:
+        """The test module itself if it exists before the fix; otherwise (the fix added a new test file)
+        the existing test file whose name shares the longest prefix with it."""
+        if self.exists(sha, test_module):
+            return test_module
+        names = self.git("ls-tree", "--name-only", sha, "tests/").split()
+        names = [n for n in names if n.startswith("tests/test_") and n.endswith(".py")]
+        if not names:
+            return None
+        def common(n: str) -> int:
+            return next((i for i, (a, b) in enumerate(zip(n, test_module)) if a != b), min(len(n), len(test_module)))
+        return max(names, key=common)
