@@ -1,6 +1,6 @@
 # Bug-to-Test Agents
 
-**A multi-agent LangGraph crew that turns a fixed bug into a regression test, and a deterministic bench that proves the test is real: it must fail on the code before the fix and pass on the code after. Scored on 12 real bugs from [cantools](https://github.com/cantools/cantools), the open-source Python library for CAN bus databases.**
+**AI agents that turn every fixed bug into a test, so the bug can't come back. A strict checker proves each test is real.**
 
 LangGraph · Claude via OpenRouter · Pydantic structured output · Langfuse · pytest · GitHub Actions
 
@@ -25,6 +25,8 @@ When a bug gets fixed, you want a test that would have caught it, so the bug can
 **Words we use**
 - **Regression test:** a test that makes sure an old bug stays fixed.
 - **Fail-to-pass:** fails on the code before the fix, passes after it. The only kind of test that counts here.
+
+**For engineers:** A multi-agent LangGraph crew that turns a fixed bug into a regression test, and a deterministic bench that proves the test is real: it must fail on the code before the fix and pass on the code after. Scored on 12 real bugs from [cantools](https://github.com/cantools/cantools), the open-source Python library for CAN bus databases.
 
 ## Why
 
