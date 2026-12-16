@@ -8,6 +8,24 @@ LangGraph · Claude via OpenRouter · Pydantic structured output · Langfuse · 
 
 ---
 
+## In plain English
+
+When a bug gets fixed, you want a test that would have caught it, so the bug can never quietly come back. Writing those tests is tedious, so teams skip it. Here a small team of AI agents writes them, and a strict checker decides whether each test is real.
+
+**Think of it like** testing a smoke detector by lighting a match. A test is only useful if it goes off on the old, buggy code and stays quiet on the fixed code. A test that passes on both is a detector with no battery.
+
+**What happens when you run it**
+1. It reads a bug report and the code change that fixed it.
+2. Four agents split the work: one sorts the bug, one finds the root cause, one writes the test, one reviews it.
+3. The checker runs the test on the code before and after the fix. If the test is not real, the writer sees the actual error output and tries again, up to 3 times.
+4. A person approves the final test (in GitHub, as a draft pull request).
+
+**What we measured:** on 12 real bugs from cantools (an open-source library for CAN bus, the network inside cars), the agent team produced proven tests for 7, against 3 for a single AI call. The extra wins came from retrying with the checker's feedback, not from having more agents.
+
+**Words we use**
+- **Regression test:** a test that makes sure an old bug stays fixed.
+- **Fail-to-pass:** fails on the code before the fix, passes after it. The only kind of test that counts here.
+
 ## Why
 
 Every fixed defect should leave a test behind, so it stays fixed release after release. Writing those tests is the job everyone postpones. LLMs can write them, but an LLM-written test that passes proves nothing on its own. Plenty of tests pass on the buggy code too.
