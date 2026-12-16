@@ -12,7 +12,7 @@ from pydantic import BaseModel, Field
 
 T = TypeVar("T", bound=BaseModel)
 LLM = Callable[[type[T], str, str], T]
-MODEL = os.environ.get("CREW_MODEL", "anthropic/claude-sonnet-4.6")
+MODEL = os.environ.get("CREW_MODEL", "anthropic/claude-haiku-5.5")
 
 
 class Triage(BaseModel):
