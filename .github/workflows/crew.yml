@@ -1,0 +1,92 @@
+name: regression-crew
+
+# Runs the crew and opens a DRAFT pull request with the generated test and its bench evidence.
+# The human gate is the PR review: merging approves the test, closing rejects it.
+#
+# Triggers
+#   - manually (Actions tab): a golden case id, or any cantools fix commit + bug report
+#   - an issue labelled `needs-regression-test` whose body has a line `fix: <cantools sha>`; the rest of the body is
+#     the bug report. Only people with triage access can add labels, so strangers cannot spend the API budget.
+# Needs the repository secret OPENROUTER_API_KEY.
+
+on:
+  workflow_dispatch:
+    inputs:
+      case:
+        description: "Golden case id (RG01-RG12)"
+        required: false
+      fix_sha:
+        description: "Or: a cantools fix commit"
+        required: false
+      bug:
+        description: "Bug report text (with fix_sha)"
+        required: false
+  issues:
+    types: [labeled]
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+jobs:
+  crew:
+    if: github.event_name == 'workflow_dispatch' || github.event.label.name == 'needs-regression-test'
+    runs-on: ubuntu-latest
+    env:
+      OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+      GH_TOKEN: ${{ github.token }}
+      # untrusted text goes through env vars, never into the script body
+      IN_CASE: ${{ github.event.inputs.case }}
+      IN_FIX: ${{ github.event.inputs.fix_sha }}
+      IN_BUG: ${{ github.event.inputs.bug }}
+      ISSUE_BODY: ${{ github.event.issue.body }}
+      ISSUE_NUMBER: ${{ github.event.issue.number }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: git clone --filter=blob:none https://github.com/cantools/cantools.git .work/cantools
+      - run: pip install -r requirements.txt && pip install -e .work/cantools
+      - name: Run the crew
+        id: crew
+        run: |
+          if [ -n "$ISSUE_NUMBER" ]; then
+            IN_FIX=$(printf '%s\n' "$ISSUE_BODY" | sed -n 's/^fix:[[:space:]]*\([0-9a-f]\{7,40\}\).*/\1/p' | head -1)
+            IN_BUG=$(printf '%s\n' "$ISSUE_BODY" | grep -v '^fix:')
+            [ -z "$IN_FIX" ] && { gh issue comment "$ISSUE_NUMBER" --body "Add a line \`fix: <cantools commit sha>\` to the issue body."; exit 1; }
+          fi
+          if [ -n "$IN_CASE" ]; then
+            python -m crew.run --case "$IN_CASE" --approve pr | tee crew.log
+            ID="$IN_CASE"
+          else
+            python -m crew.run --fix "$IN_FIX" --bug "$IN_BUG" --approve pr | tee crew.log
+            ID="BUG-${IN_FIX:0:8}"
+          fi
+          echo "id=$ID" >> "$GITHUB_OUTPUT"
+          echo "status=$(cut -d' ' -f2 crew.log | head -1)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: crew-${{ steps.crew.outputs.id }}
+          path: out/
+      - name: Open a draft PR for human approval
+        if: steps.crew.outputs.status == 'approved'
+        env:
+          ID: ${{ steps.crew.outputs.id }}
+        run: |
+          BRANCH="crew/${ID,,}-$GITHUB_RUN_ID"
+          git config user.name "regression-crew"
+          git config user.email "regression-crew@users.noreply.github.com"
+          git checkout -b "$BRANCH"
+          mkdir -p "generated/$ID" && cp -r "out/$ID/." "generated/$ID/"
+          git add "generated/$ID" && git commit -m "Regression test proposal for $ID"
+          git push origin "$BRANCH"
+          URL=$(gh pr create --draft --title "Regression test proposal: $ID" --body-file "out/$ID/EVIDENCE.md" --head "$BRANCH")
+          [ -n "$ISSUE_NUMBER" ] && gh issue comment "$ISSUE_NUMBER" --body "Draft PR for review: $URL" || true
+      - name: Report a failed run on the issue
+        if: steps.crew.outputs.status != 'approved' && env.ISSUE_NUMBER != ''
+        env:
+          ID: ${{ steps.crew.outputs.id }}
+        run: gh issue comment "$ISSUE_NUMBER" --body-file "out/$ID/EVIDENCE.md"

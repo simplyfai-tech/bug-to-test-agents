@@ -1,0 +1,434 @@
+[
+  {
+    "sha": "79b1928",
+    "parent": "53a6c6bd39624bf21c9746cabd24f8de977ab8e0",
+    "subject": "escape quotes in sym units and choices",
+    "date": "2026-12-05",
+    "test_files": [
+      "tests/test_database.py"
+    ],
+    "data_files": [],
+    "oracle_tests": [
+      "test_as_sym_string_quotes_in_unit_and_choices",
+      "test_as_sym_string_dbc_multiline_comment"
+    ],
+    "src_diff_lines": 42,
+    "valid": true,
+    "bench": "before fix: failed (1 failed, 1 passed); after fix: passed (0 failed, 2 passed)"
+  },
+  {
+    "sha": "ea7b5fe",
+    "parent": "53a6c6bd39624bf21c9746cabd24f8de977ab8e0",
+    "subject": "Select multiplexed signals by the raw multiplexer value when decoding",
+    "date": "2026-12-04",
+    "test_files": [
+      "tests/test_database.py"
+    ],
+    "data_files": [],
+    "oracle_tests": [
+      "test_multiplex_scaled_multiplexer_decode",
+      "test_multiplex_dump"
+    ],
+    "src_diff_lines": 36,
+    "valid": true,
+    "bench": "before fix: failed (1 failed, 1 passed); after fix: passed (0 failed, 2 passed)"
+  },
+  {
+    "sha": "412d02d",
+    "parent": "e261a83fa25a5bb6de0e77be6f02c0816873f229",
+    "subject": "Read container message headers in their configured byte order",
+    "date": "2026-12-03",
+    "test_files": [
+      "tests/test_database.py"
+    ],
+    "data_files": [],
+    "oracle_tests": [
+      "test_encode_decode_containers_little_endian_header",
+      "test_gather_signals"
+    ],
+    "src_diff_lines": 21,
+    "valid": true,
+    "bench": "before fix: failed (1 failed, 1 passed); after fix: passed (0 failed, 2 passed)"
+  },
+  {
+    "sha": "c076795",
+    "parent": "2e4bbb8dc4cdc1fbe244f1eb3262a7ad317830e8",
+    "subject": "c_source: keep raw range limits ordered for negative factors",
+    "date": "2026-11-21",
+    "test_files": [
+      "tests/test_command_line.py"
+    ],
+    "data_files": [],
+    "oracle_tests": [
+      "test_generate_c_source_is_in_range_negative_scaling",
+      "test_generate_c_source_is_in_phys_range_use_float"
+    ],
+    "src_diff_lines": 32,
+    "valid": true,
+    "bench": "before fix: failed (1 failed, 1 passed); after fix: passed (0 failed, 2 passed)"
+  },
+  {
+    "sha": "3e1426a",
+    "parent": "2e4bbb8dc4cdc1fbe244f1eb3262a7ad317830e8",
+    "subject": "fix: use raw Tester initial values when scaling is disabled",
+    "date": "2026-11-12",
+    "test_files": [
+      "tests/test_tester.py"
+    ],
+    "data_files": [],
+    "oracle_tests": [
+      "test_declared_initial",
+      "test_choice_initial",
+      "test_raw_initial_keeps_large_integer_precision",
+      "test_raw_float_initial",
+      "test_missing_initial"
+    ],
+    "src_diff_lines": 18,
+    "valid": true,
+    "bench": "before fix: failed (9 failed, 11 passed); after fix: passed (0 failed, 20 passed)"
+  },
+  {
+    "sha": "30bfc87",
+    "parent": "146d2f76cfea943640f09406dbd5b15de82ce1e7",
+    "subject": "Read relative timestamps in compact candump logs",
+    "date": "2026-11-08",
+    "test_files": [
+      "tests/test_logreader.py"
+    ],
+    "data_files": [],
+    "oracle_tests": [
+      "test_candump_compact_log_zero_based_timestamp",
+      "test_candump_compact_log_zero_padded_epoch_timestamp",
+      "test_candump_log_absolute_timestamp"
+    ],
+    "src_diff_lines": 29,
+    "valid": true,
+    "bench": "before fix: failed (1 failed, 2 passed); after fix: passed (0 failed, 3 passed)"
+  },
+  {
+    "sha": "1bb6e63",
+    "parent": "146d2f76cfea943640f09406dbd5b15de82ce1e7",
+    "subject": "Use the frame format when decoding candump logs",
+    "date": "2026-11-08",
+    "test_files": [
+      "tests/test_command_line.py"
+    ],
+    "data_files": [],
+    "oracle_tests": [
+      "test_decode_distinguishes_standard_and_extended_frame_ids",
+      "test_decode_timestamp_absolute"
+    ],
+    "src_diff_lines": 30,
+    "valid": true,
+    "bench": "before fix: failed (1 failed, 1 passed); after fix: passed (0 failed, 2 passed)"
+  },
+  {
+    "sha": "b1471b0",
+    "parent": "b9c73ae4fb4d1728cc36bf6be62bdd18de877b2a",
+    "subject": "sym: use the longest Len of a multiplexed message",
+    "date": "2026-11-04",
+    "test_files": [
+      "tests/test_database.py"
+    ],
+    "data_files": [],
+    "oracle_tests": [
+      "test_multiplexed_sections_with_different_lengths_sym",
+      "test_type_parameter_overrides_is_extended_sym"
+    ],
+    "src_diff_lines": 47,
+    "valid": true,
+    "bench": "before fix: failed (1 failed, 1 passed); after fix: passed (0 failed, 2 passed)"
+  },
+  {
+    "sha": "3f12201",
+    "parent": "3fcf1d1f013faffad13ff9b2425388df96dd734a",
+    "subject": "arxml: keep integral enumeration limits integers",
+    "date": "2026-10-30",
+    "test_files": [
+      "tests/test_database.py"
+    ],
+    "data_files": [],
+    "oracle_tests": [
+      "test_system_float_enumeration_limits_arxml",
+      "test_system_bad_root_tag"
+    ],
+    "src_diff_lines": 30,
+    "valid": true,
+    "bench": "before fix: failed (1 failed, 1 passed); after fix: passed (0 failed, 2 passed)"
+  },
+  {
+    "sha": "0ac7e6f",
+    "parent": "3fcf1d1f013faffad13ff9b2425388df96dd734a",
+    "subject": "Escape quoted display text in DBC serialization",
+    "date": "2026-10-30",
+    "test_files": [
+      "tests/test_dbc_display_text.py"
+    ],
+    "data_files": [],
+    "oracle_tests": [
+      "test_unit_round_trip",
+      "test_choice_round_trip",
+      "test_value_table_round_trip"
+    ],
+    "src_diff_lines": 41,
+    "valid": true,
+    "bench": "before fix: failed (15 failed, 9 passed); after fix: passed (0 failed, 24 passed)"
+  },
+  {
+    "sha": "1dcb583",
+    "parent": "fcf23da23c165d9b3a2d7a7d56133d237efb37a2",
+    "subject": "sym: refuse to write a message with more than one multiplexer",
+    "date": "2026-10-28",
+    "test_files": [
+      "tests/test_database.py"
+    ],
+    "data_files": [],
+    "oracle_tests": [
+      "test_as_sym_string_several_multiplexers",
+      "test_as_sym_string_multiple_multiplexer_values",
+      "test_signal_types_6_0_sym"
+    ],
+    "src_diff_lines": 19,
+    "valid": true,
+    "bench": "before fix: failed (3 failed, 3 passed); after fix: passed (0 failed, 3 passed)"
+  },
+  {
+    "sha": "d12c1fe",
+    "parent": "a768cf9682222e1fac16953ce0c21cb0f8617d35",
+    "subject": "Fix SYM alphabetic-leading hexadecimal values in numeric contexts",
+    "date": "2026-10-25",
+    "test_files": [
+      "tests/test_database.py",
+      "tests/test_sym_hex_numbers.py"
+    ],
+    "data_files": [],
+    "oracle_tests": [
+      "test_mux_value",
+      "test_alpha_hex_id_range_and_color",
+      "test_hex_shaped_names_and_char_type",
+      "test_non_hex_word_is_not_a_mux_value"
+    ],
+    "src_diff_lines": 75,
+    "valid": true,
+    "bench": "before fix: failed (6 failed, 8 passed); after fix: passed (0 failed, 14 passed)"
+  },
+  {
+    "sha": "fb00741",
+    "parent": "a417da41c6b84bbb0d2bf5060445797a38b955ac",
+    "subject": "fix(dbc): escape quotes in assigned STRING attribute values",
+    "date": "2026-10-23",
+    "test_files": [
+      "tests/test_database.py"
+    ],
+    "data_files": [
+      "tests/files/dbc/string_attribute_escaping.dbc"
+    ],
+    "oracle_tests": [
+      "test_string_attribute_escaping_dump",
+      "test_extended_id_dump"
+    ],
+    "src_diff_lines": 15,
+    "valid": true,
+    "bench": "before fix: failed (4 failed, 4 passed); after fix: passed (0 failed, 8 passed)"
+  },
+  {
+    "sha": "807559c",
+    "parent": "2aa9e80b463faf481ae26de13c7d4d3f50d83a08",
+    "subject": "sym: write a leading 0 for multiplexer ids that start with A-F",
+    "date": "2026-10-14",
+    "test_files": [
+      "tests/test_database.py"
+    ],
+    "data_files": [],
+    "oracle_tests": [
+      "test_as_sym_string_hex_multiplexer_ids",
+      "test_as_sym_string_dbc_hex_multiplexer_ids",
+      "test_signal_types_6_0_sym"
+    ],
+    "src_diff_lines": 18,
+    "valid": true,
+    "bench": "before fix: failed (2 failed, 1 passed); after fix: passed (0 failed, 3 passed)"
+  },
+  {
+    "sha": "975f3f6",
+    "parent": "1bdea2f55865a8983519b4b5c729b6c49e96af99",
+    "subject": "sym: write line breaks in comments as spaces",
+    "date": "2026-10-13",
+    "test_files": [
+      "tests/test_database.py"
+    ],
+    "data_files": [],
+    "oracle_tests": [
+      "test_as_sym_string_multiline_comments",
+      "test_as_sym_string_dbc_multiline_comment",
+      "test_signal_types_6_0_sym"
+    ],
+    "src_diff_lines": 34,
+    "valid": true,
+    "bench": "before fix: failed (2 failed, 1 passed); after fix: passed (0 failed, 3 passed)"
+  },
+  {
+    "sha": "7115474",
+    "parent": "e1b2d5d89d0d503379db63b8bc40a3c8fbb12bfd",
+    "subject": "logreader: skip error frames in candump -l logs",
+    "date": "2026-10-06",
+    "test_files": [
+      "tests/test_logreader.py"
+    ],
+    "data_files": [],
+    "oracle_tests": [
+      "test_candump_log_error_frame",
+      "test_candump",
+      "test_candump_log_error_frame_in_stream"
+    ],
+    "src_diff_lines": 32,
+    "valid": true,
+    "bench": "before fix: failed (2 failed, 15 passed); after fix: passed (0 failed, 17 passed)"
+  },
+  {
+    "sha": "d1b570f",
+    "parent": "e1f765862f17a2a5233e7d9718609b7262750312",
+    "subject": "Fix crash on candump ERRORFRAME lines in logreader",
+    "date": "2026-07-29",
+    "test_files": [
+      "tests/test_logreader.py"
+    ],
+    "data_files": [],
+    "oracle_tests": [
+      "test_candump_error_frame",
+      "test_candump_error_frame_timestamped",
+      "test_candump_error_frame_absolute",
+      "test_candump",
+      "test_candump_error_frame_in_stream",
+      "test_candump"
+    ],
+    "src_diff_lines": 57,
+    "valid": true,
+    "bench": "before fix: failed (4 failed, 11 passed); after fix: passed (0 failed, 15 passed)"
+  },
+  {
+    "sha": "b637f1c",
+    "parent": "55afac6835e5a926d5d45238804474d4a2bf6ef0",
+    "subject": "Guard SYM {SIGNALS} block on the accumulated dumps, not the loop variable",
+    "date": "2026-06-30",
+    "test_files": [
+      "tests/test_database.py"
+    ],
+    "data_files": [],
+    "oracle_tests": [
+      "test_as_sym_string_empty_database",
+      "test_as_sym_string_last_message_without_signals",
+      "test_signal_types_6_0_sym"
+    ],
+    "src_diff_lines": 13,
+    "valid": true,
+    "bench": "before fix: failed (2 failed, 1 passed); after fix: passed (0 failed, 3 passed)"
+  },
+  {
+    "sha": "0387c5e",
+    "parent": "6ae80aad8824e294efa7d4214b5cd4b59df7a6fb",
+    "subject": "decode: apply --no-decode-choices to contained messages",
+    "date": "2026-08-15",
+    "test_files": [
+      "tests/test_command_line.py"
+    ],
+    "data_files": [],
+    "oracle_tests": [
+      "test_decode_no_decode_choices_contained_message",
+      "test_dump"
+    ],
+    "src_diff_lines": 13,
+    "valid": true,
+    "bench": "before fix: failed (1 failed, 6 passed); after fix: passed (0 failed, 7 passed)"
+  },
+  {
+    "sha": "3d95df9",
+    "parent": "1d87b779c4fea2cbd09806ceb220e92afb314e93",
+    "subject": "kcd: derive auto message length from the furthest-ending signal",
+    "date": "2026-08-17",
+    "test_files": [
+      "tests/test_database.py"
+    ],
+    "data_files": [
+      "tests/files/kcd/auto_message_length.kcd"
+    ],
+    "oracle_tests": [
+      "test_auto_message_length_kcd",
+      "test_invalid_kcd"
+    ],
+    "src_diff_lines": 16,
+    "valid": true,
+    "bench": "before fix: failed (1 failed, 1 passed); after fix: passed (0 failed, 2 passed)"
+  },
+  {
+    "sha": "23ef6c2",
+    "parent": "a5e6b0548a7fbf2b650661363c1acde06100e779",
+    "subject": "fix(arxml): tolerate float COMPU-SCALE limits and missing LOWER/UPPER-LIMIT",
+    "date": "2026-03-02",
+    "test_files": [
+      "tests/test_database.py"
+    ],
+    "data_files": [
+      "tests/files/arxml/system-float-limits-missing-compu-scale-4.2.arxml"
+    ],
+    "oracle_tests": [
+      "test_system_float_limits_and_missing_compu_scale_arxml",
+      "test_system_bad_root_tag"
+    ],
+    "src_diff_lines": 41,
+    "valid": true,
+    "bench": "before fix: failed (1 failed, 1 passed); after fix: passed (0 failed, 2 passed)"
+  },
+  {
+    "sha": "6d04777",
+    "parent": "3555b0332f45b75cab8740043fd444038e9cb8a0",
+    "subject": "decode: don't print undecodable contained messages twice with --single-line",
+    "date": "2026-08-13",
+    "test_files": [
+      "tests/test_command_line.py"
+    ],
+    "data_files": [],
+    "oracle_tests": [
+      "test_decode_single_line_undecodable_contained_message",
+      "test_dump"
+    ],
+    "src_diff_lines": 12,
+    "valid": true,
+    "bench": "before fix: failed (1 failed, 6 passed); after fix: passed (0 failed, 7 passed)"
+  },
+  {
+    "sha": "8af6766",
+    "parent": "68131411d777da8024e11ec79ddb7bebe92c2da0",
+    "subject": "sym: write the multiplexer signal's comment on the Mux line",
+    "date": "2026-10-20",
+    "test_files": [
+      "tests/test_database.py"
+    ],
+    "data_files": [],
+    "oracle_tests": [
+      "test_as_sym_string_multiplexer_comment",
+      "test_as_sym_string_hex_multiplexer_ids"
+    ],
+    "src_diff_lines": 18,
+    "valid": true,
+    "bench": "before fix: failed (1 failed, 1 passed); after fix: passed (0 failed, 2 passed)"
+  },
+  {
+    "sha": "f717795",
+    "parent": "2e4bbb8dc4cdc1fbe244f1eb3262a7ad317830e8",
+    "subject": "Read nanosecond timestamps from candump calendar logs",
+    "date": "2026-11-14",
+    "test_files": [
+      "tests/test_logreader.py",
+      "tests/test_plot.py"
+    ],
+    "data_files": [],
+    "oracle_tests": [
+      "test_candump_log_absolute_timestamp_with_nanoseconds",
+      "test_candump_log_absolute_timestamp"
+    ],
+    "src_diff_lines": 57,
+    "valid": true,
+    "bench": "before fix: failed (1 failed, 1 passed); after fix: passed (0 failed, 2 passed)"
+  }
+]

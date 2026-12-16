@@ -1,0 +1,8 @@
+langgraph>=1.3,<2
+langchain-openai>=1.8,<2
+pydantic>=2
+pytest>=8
+parameterized==0.9.*
+freezegun>=1.5.2,<1.6.0
+diskcache
+matplotlib

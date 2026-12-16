@@ -1,0 +1,209 @@
+{
+  "repo": "https://github.com/cantools/cantools",
+  "license": "MIT",
+  "cases": [
+    {
+      "id": "RG01",
+      "component": "dbc",
+      "bug_report": "Dumping a DBC database whose signal unit or value-table choice text contains a double quote (for example the choice `Mode \"A\"`) produces a .dbc file that cantools cannot load back.",
+      "fix_sha": "0ac7e6f",
+      "before_sha": "3fcf1d1f013faffad13ff9b2425388df96dd734a",
+      "fix_subject": "Escape quoted display text in DBC serialization",
+      "date": "2026-10-30",
+      "test_module": "tests/test_dbc_display_text.py",
+      "attachments": [],
+      "oracle_tests": [
+        "test_unit_round_trip",
+        "test_choice_round_trip",
+        "test_value_table_round_trip"
+      ],
+      "oracle_bench": "before fix: failed (15 failed, 9 passed); after fix: passed (0 failed, 24 passed)"
+    },
+    {
+      "id": "RG02",
+      "component": "dbc",
+      "bug_report": "A STRING attribute value that contains double quotes (for example `say \"hi\"`) does not survive dumping a DBC and loading it again: the reload fails or the value changes.",
+      "fix_sha": "fb00741",
+      "before_sha": "a417da41c6b84bbb0d2bf5060445797a38b955ac",
+      "fix_subject": "fix(dbc): escape quotes in assigned STRING attribute values",
+      "date": "2026-10-23",
+      "test_module": "tests/test_database.py",
+      "attachments": [
+        "tests/files/dbc/string_attribute_escaping.dbc"
+      ],
+      "oracle_tests": [
+        "test_string_attribute_escaping_dump",
+        "test_extended_id_dump"
+      ],
+      "oracle_bench": "before fix: failed (4 failed, 4 passed); after fix: passed (0 failed, 8 passed)"
+    },
+    {
+      "id": "RG03",
+      "component": "sym",
+      "bug_report": "SYM files: a signal unit or an enum choice that contains a double quote is garbled after a load, dump, load round trip.",
+      "fix_sha": "79b1928",
+      "before_sha": "53a6c6bd39624bf21c9746cabd24f8de977ab8e0",
+      "fix_subject": "escape quotes in sym units and choices",
+      "date": "2026-12-05",
+      "test_module": "tests/test_database.py",
+      "attachments": [],
+      "oracle_tests": [
+        "test_as_sym_string_quotes_in_unit_and_choices",
+        "test_as_sym_string_dbc_multiline_comment"
+      ],
+      "oracle_bench": "before fix: failed (1 failed, 1 passed); after fix: passed (0 failed, 2 passed)"
+    },
+    {
+      "id": "RG04",
+      "component": "sym",
+      "bug_report": "Loading a SYM file fails with 'The signal x does not fit in message y' when a multiplexed message's later multiplexer section declares a longer Len than the first section.",
+      "fix_sha": "b1471b0",
+      "before_sha": "b9c73ae4fb4d1728cc36bf6be62bdd18de877b2a",
+      "fix_subject": "sym: use the longest Len of a multiplexed message",
+      "date": "2026-11-04",
+      "test_module": "tests/test_database.py",
+      "attachments": [],
+      "oracle_tests": [
+        "test_multiplexed_sections_with_different_lengths_sym",
+        "test_type_parameter_overrides_is_extended_sym"
+      ],
+      "oracle_bench": "before fix: failed (1 failed, 1 passed); after fix: passed (0 failed, 2 passed)"
+    },
+    {
+      "id": "RG05",
+      "component": "sym",
+      "bug_report": "Dumping a multiplexed message to SYM when a multiplexer id is between 10 and 15 writes a file that cantools cannot load again.",
+      "fix_sha": "807559c",
+      "before_sha": "2aa9e80b463faf481ae26de13c7d4d3f50d83a08",
+      "fix_subject": "sym: write a leading 0 for multiplexer ids that start with A-F",
+      "date": "2026-10-14",
+      "test_module": "tests/test_database.py",
+      "attachments": [],
+      "oracle_tests": [
+        "test_as_sym_string_hex_multiplexer_ids",
+        "test_as_sym_string_dbc_hex_multiplexer_ids",
+        "test_signal_types_6_0_sym"
+      ],
+      "oracle_bench": "before fix: failed (2 failed, 1 passed); after fix: passed (0 failed, 3 passed)"
+    },
+    {
+      "id": "RG06",
+      "component": "decoding",
+      "bug_report": "decode() raises DecodeError for a valid frame of a multiplexed message when the multiplexer signal has a scale factor or an offset. The same frame decodes fine with scaling=False.",
+      "fix_sha": "ea7b5fe",
+      "before_sha": "53a6c6bd39624bf21c9746cabd24f8de977ab8e0",
+      "fix_subject": "Select multiplexed signals by the raw multiplexer value when decoding",
+      "date": "2026-12-04",
+      "test_module": "tests/test_database.py",
+      "attachments": [],
+      "oracle_tests": [
+        "test_multiplex_scaled_multiplexer_decode",
+        "test_multiplex_dump"
+      ],
+      "oracle_bench": "before fix: failed (1 failed, 1 passed); after fix: passed (0 failed, 2 passed)"
+    },
+    {
+      "id": "RG07",
+      "component": "decoding",
+      "bug_report": "Container messages whose header byte order is configured as little endian decode their contained message ids wrongly, so the contained messages are not found.",
+      "fix_sha": "412d02d",
+      "before_sha": "e261a83fa25a5bb6de0e77be6f02c0816873f229",
+      "fix_subject": "Read container message headers in their configured byte order",
+      "date": "2026-12-03",
+      "test_module": "tests/test_database.py",
+      "attachments": [],
+      "oracle_tests": [
+        "test_encode_decode_containers_little_endian_header",
+        "test_gather_signals"
+      ],
+      "oracle_bench": "before fix: failed (1 failed, 1 passed); after fix: passed (0 failed, 2 passed)"
+    },
+    {
+      "id": "RG08",
+      "component": "c_source",
+      "bug_report": "Generated C code for a signal with a negative scale factor contains an impossible range check such as `(value >= 3000u) && (value <= 0u)`, and the header comment shows the same inverted range.",
+      "fix_sha": "c076795",
+      "before_sha": "2e4bbb8dc4cdc1fbe244f1eb3262a7ad317830e8",
+      "fix_subject": "c_source: keep raw range limits ordered for negative factors",
+      "date": "2026-11-21",
+      "test_module": "tests/test_command_line.py",
+      "attachments": [],
+      "oracle_tests": [
+        "test_generate_c_source_is_in_range_negative_scaling",
+        "test_generate_c_source_is_in_phys_range_use_float"
+      ],
+      "oracle_bench": "before fix: failed (1 failed, 1 passed); after fix: passed (0 failed, 2 passed)"
+    },
+    {
+      "id": "RG09",
+      "component": "logreader",
+      "bug_report": "logreader returns absolute dates around 1970 for lines of compact candump logs recorded with relative timestamps (`candump -tz -l`), instead of relative times.",
+      "fix_sha": "30bfc87",
+      "before_sha": "146d2f76cfea943640f09406dbd5b15de82ce1e7",
+      "fix_subject": "Read relative timestamps in compact candump logs",
+      "date": "2026-11-08",
+      "test_module": "tests/test_logreader.py",
+      "attachments": [],
+      "oracle_tests": [
+        "test_candump_compact_log_zero_based_timestamp",
+        "test_candump_compact_log_zero_padded_epoch_timestamp",
+        "test_candump_log_absolute_timestamp"
+      ],
+      "oracle_bench": "before fix: failed (1 failed, 2 passed); after fix: passed (0 failed, 3 passed)"
+    },
+    {
+      "id": "RG10",
+      "component": "logreader",
+      "bug_report": "logreader crashes on candump lines that end with ERRORFRAME (logs recorded with error frames enabled).",
+      "fix_sha": "d1b570f",
+      "before_sha": "e1f765862f17a2a5233e7d9718609b7262750312",
+      "fix_subject": "Fix crash on candump ERRORFRAME lines in logreader",
+      "date": "2026-07-29",
+      "test_module": "tests/test_logreader.py",
+      "attachments": [],
+      "oracle_tests": [
+        "test_candump_error_frame",
+        "test_candump_error_frame_timestamped",
+        "test_candump_error_frame_absolute",
+        "test_candump",
+        "test_candump_error_frame_in_stream",
+        "test_candump"
+      ],
+      "oracle_bench": "before fix: failed (4 failed, 11 passed); after fix: passed (0 failed, 15 passed)"
+    },
+    {
+      "id": "RG11",
+      "component": "arxml",
+      "bug_report": "For an ARXML signal whose text-table limits are written as '0.0', encoding the signal by its choice name raises 'TypeError: an integer is required'.",
+      "fix_sha": "3f12201",
+      "before_sha": "3fcf1d1f013faffad13ff9b2425388df96dd734a",
+      "fix_subject": "arxml: keep integral enumeration limits integers",
+      "date": "2026-10-30",
+      "test_module": "tests/test_database.py",
+      "attachments": [],
+      "oracle_tests": [
+        "test_system_float_enumeration_limits_arxml",
+        "test_system_bad_root_tag"
+      ],
+      "oracle_bench": "before fix: failed (1 failed, 1 passed); after fix: passed (0 failed, 2 passed)"
+    },
+    {
+      "id": "RG12",
+      "component": "kcd",
+      "bug_report": "A KCD message without an explicit length gets a length that is too short when the signal with the highest start bit is not the one that ends last.",
+      "fix_sha": "3d95df9",
+      "before_sha": "1d87b779c4fea2cbd09806ceb220e92afb314e93",
+      "fix_subject": "kcd: derive auto message length from the furthest-ending signal",
+      "date": "2026-08-17",
+      "test_module": "tests/test_database.py",
+      "attachments": [
+        "tests/files/kcd/auto_message_length.kcd"
+      ],
+      "oracle_tests": [
+        "test_auto_message_length_kcd",
+        "test_invalid_kcd"
+      ],
+      "oracle_bench": "before fix: failed (1 failed, 1 passed); after fix: passed (0 failed, 2 passed)"
+    }
+  ]
+}

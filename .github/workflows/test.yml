@@ -1,0 +1,23 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Check out the target repo (cantools) for the bench
+        run: git clone --filter=blob:none https://github.com/cantools/cantools.git .work/cantools
+      - run: pip install -r requirements.txt && pip install -e .work/cantools
+      - name: Crew graph + bench tests (scripted model, real bench)
+        run: python -m unittest discover tests -v
+      - name: Oracle gate (bench reproduces all 12 maintainer-written regression tests)
+        run: python -m evals.run_eval --oracle --gate

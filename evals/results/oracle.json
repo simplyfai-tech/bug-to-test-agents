@@ -1,0 +1,84 @@
+{
+  "summary": {
+    "runner": "oracle",
+    "cases": 12,
+    "fail_to_pass": 12,
+    "fail_to_pass_rate": 1.0,
+    "mean_attempts": 1.0,
+    "seconds": 24
+  },
+  "rows": [
+    {
+      "id": "RG01",
+      "valid": true,
+      "attempts": 1,
+      "bench": "before fix: failed (15 failed, 9 passed); after fix: passed (0 failed, 24 passed)"
+    },
+    {
+      "id": "RG02",
+      "valid": true,
+      "attempts": 1,
+      "bench": "before fix: failed (4 failed, 4 passed); after fix: passed (0 failed, 8 passed)"
+    },
+    {
+      "id": "RG03",
+      "valid": true,
+      "attempts": 1,
+      "bench": "before fix: failed (1 failed, 1 passed); after fix: passed (0 failed, 2 passed)"
+    },
+    {
+      "id": "RG04",
+      "valid": true,
+      "attempts": 1,
+      "bench": "before fix: failed (1 failed, 1 passed); after fix: passed (0 failed, 2 passed)"
+    },
+    {
+      "id": "RG05",
+      "valid": true,
+      "attempts": 1,
+      "bench": "before fix: failed (2 failed, 1 passed); after fix: passed (0 failed, 3 passed)"
+    },
+    {
+      "id": "RG06",
+      "valid": true,
+      "attempts": 1,
+      "bench": "before fix: failed (1 failed, 1 passed); after fix: passed (0 failed, 2 passed)"
+    },
+    {
+      "id": "RG07",
+      "valid": true,
+      "attempts": 1,
+      "bench": "before fix: failed (1 failed, 1 passed); after fix: passed (0 failed, 2 passed)"
+    },
+    {
+      "id": "RG08",
+      "valid": true,
+      "attempts": 1,
+      "bench": "before fix: failed (1 failed, 1 passed); after fix: passed (0 failed, 2 passed)"
+    },
+    {
+      "id": "RG09",
+      "valid": true,
+      "attempts": 1,
+      "bench": "before fix: failed (1 failed, 2 passed); after fix: passed (0 failed, 3 passed)"
+    },
+    {
+      "id": "RG10",
+      "valid": true,
+      "attempts": 1,
+      "bench": "before fix: failed (4 failed, 11 passed); after fix: passed (0 failed, 15 passed)"
+    },
+    {
+      "id": "RG11",
+      "valid": true,
+      "attempts": 1,
+      "bench": "before fix: failed (1 failed, 1 passed); after fix: passed (0 failed, 2 passed)"
+    },
+    {
+      "id": "RG12",
+      "valid": true,
+      "attempts": 1,
+      "bench": "before fix: failed (1 failed, 1 passed); after fix: passed (0 failed, 2 passed)"
+    }
+  ]
+}
