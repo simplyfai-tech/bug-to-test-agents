@@ -2,7 +2,7 @@
 
 **A multi-agent LangGraph crew that turns a fixed bug into a regression test, and a deterministic bench that proves the test is real: it must fail on the code before the fix and pass on the code after. Scored on 12 real bugs from [cantools](https://github.com/cantools/cantools), the open-source Python library for CAN bus databases.**
 
-LangGraph · Claude via OpenRouter · Pydantic structured output · pytest · GitHub Actions
+LangGraph · Claude via OpenRouter · Pydantic structured output · Langfuse · pytest · GitHub Actions
 
 ![tests](https://github.com/simplyfai-tech/regression-crew/actions/workflows/test.yml/badge.svg)
 
@@ -77,6 +77,18 @@ Per-case results: [`evals/results/`](evals/results/).
 2. **The gain came from the feedback loop, not the extra agents.** On the first attempt the crew was exactly as good as the single agent: 3/12. The four extra wins all came on attempts 2 and 3, after the author saw the bench's pytest output and the reviewer's note. Triage and root-cause analysis alone did not make the first draft better; a verifier in the loop did.
 3. **The bench has to outrank the reviewer.** The policy that a bench rejection overrides a reviewer approval is what forces those retries; without it the crew would have shipped tests that pass on the buggy code.
 4. **One failure mode explains all five misses.** In RG04, RG07, RG08, RG11 and RG12 the final test still fails *after* the fix: the agents reproduced the bug but asserted a "correct" behaviour that even the fixed code doesn't have. The next lever is letting the author see what the fixed code actually returns, not adding more agents.
+
+## Observability (Langfuse)
+
+Every model call goes through OpenRouter. With [OpenRouter Broadcast](https://openrouter.ai/docs/guides/features/broadcast) connected to [Langfuse](https://langfuse.com), calls are traced with no tracing SDK in the code: each request carries `session_id`, `user` and a `trace` object, and OpenRouter forwards them. Traces hold full prompts and outputs; everything sent here is public or fictional data.
+
+| Langfuse | Here |
+|---|---|
+| Session | one eval run, e.g. `regression-crew-crew-<timestamp>` |
+| Trace | one bug, e.g. `regression-crew crew RG03` (metadata: case, runner) |
+| Generation | each agent call, named by role and attempt: `Triage`, `RootCause`, `TestFile (attempt 2)`, `Review (attempt 2)` |
+
+This is where the results above become inspectable: open a case that needed three attempts and read what the bench told the author, and how the next draft changed. The tags travel through LangGraph in a `contextvars` context ([`crew/agents.py`](crew/agents.py)); a unit test runs a full retry loop and checks every call is tagged. Unit tests and the scripted model send nothing.
 
 ## Run it
 
